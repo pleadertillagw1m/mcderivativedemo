@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 8: Pro Graphing with MathLive</title>
+    
+    <script defer src="https://unpkg.com/mathlive"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            background: #fff;
+            border-bottom: 2px solid #d1d9e6;
+            padding: 0 20px;
+            gap: 5px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 15px 12px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 15px;
+            font-weight: 600;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #4a90e2;
+            background: #f8f9fa;
+        }
+
+        .tab.active {
+            color: #4a90e2;
+            border-bottom-color: #4a90e2;
+            background: #f8f9fa;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 60px);
+            gap: 20px;
+            padding: 20px;
+            box-sizing: border-box;
+            align-items: stretch;
+        }
+
+        .left-panel {
+            width: 320px;
+            min-width: 280px;
+            height: 100%;
+            background: #fff;
+            border: 1px solid #d1d9e6;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .right-panel {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e9ecef;
+            border-radius: 12px;
+            min-width: 0;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1100px;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #2c3e50;
+            background: #fff;
+            cursor: crosshair;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            display: block;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: grid;
+            grid-template-columns: 40px 40px;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .zoom-btn, .settings-btn {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border: 2px solid #2c3e50;
+            border-radius: 6px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .settings-btn { font-size: 18px; }
+
+        .zoom-btn:hover, .settings-btn:hover {
+            background: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+            transform: scale(1.05);
+        }
+
+        .zoom-btn:active, .settings-btn:active { transform: scale(0.95); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center; justify-content: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white; padding: 30px; border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px; width: 90%;
+        }
+
+        .modal-content h3 { margin-top: 0; color: #2c3e50; text-transform: none; font-size: 20px; margin-bottom: 20px; }
+        .modal-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .modal-buttons { display: flex; gap: 10px; }
+        .modal-buttons button { flex: 1; }
+
+        h2 {
+            margin-top: 0; color: #2c5aa0; font-size: 20px; margin-bottom: 20px;
+            border-bottom: 2px solid #eef2f7; padding-bottom: 10px;
+        }
+
+        .section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; }
+
+        h3 { font-size: 13px; color: #7f8c8d; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 1px; }
+
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #34495e; }
+
+        input[type="text"], input[type="number"], math-field {
+            width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px;
+            font-size: 14px; box-sizing: border-box; margin-bottom: 12px; transition: border-color 0.2s; background: #fff;
+        }
+
+        input:focus, math-field:focus-within { border-color: #4a90e2; outline: none; }
+
+        .input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .input-group label { margin-bottom: 0; white-space: nowrap; }
+        .input-group input[type="text"], .input-group input[type="number"], .input-group math-field { margin-bottom: 0; flex: 1; min-width: 0; }
+        
+        math-field { padding: 8px 10px; font-size: 16px; }
+
+        .point-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        button {
+            width: 100%; padding: 12px; background: #4a90e2; color: white; border: none; border-radius: 6px;
+            font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 8px; transition: all 0.2s;
+        }
+
+        button:hover { background: #357abd; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+        button.active { background: #27ae60; box-shadow: 0 0 10px rgba(39, 174, 96, 0.4); }
+
+        .hint {
+            font-size: 11px; color: #636e72; margin-top: 10px; line-height: 1.5; background: #f8f9fa;
+            padding: 10px; border-radius: 6px; border-left: 4px solid #4a90e2;
+        }
+
+        .phase-content { display: none; }
+        .phase-content.active { display: block; }
+        
+        .slider-container { margin: 15px 0; }
+        .slider-container label { display: block; margin-bottom: 8px; }
+        
+        input[type="range"] {
+            width: 100%; height: 6px; border-radius: 3px; background: #d3d3d3; outline: none; -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #4a90e2; cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px; height: 18px; border-radius: 50%; background: #4a90e2; cursor: pointer; border: none;
+        }
+
+        .value-display {
+            text-align: center; font-size: 14px; font-weight: bold; color: #2c3e50;
+            margin-top: 5px; padding: 8px; background: #f8f9fa; border-radius: 4px;
+            border: 1px solid transparent; 
+        }
+
+        @media (max-width: 900px) {
+            .container { flex-direction: column; height: auto; min-height: calc(100vh - 60px); }
+            .left-panel { width: 100%; min-width: 0; height: auto; max-height: 40vh; }
+            .right-panel { min-height: 500px; }
+            .canvas-wrap { height: 60vh; }
+            .tab { font-size: 14px; padding: 15px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <button class="tab active" data-phase="1">Local Linearity</button>
+        <button class="tab" data-phase="2">Secant Lines</button>
+        <button class="tab" data-phase="3">Tangent Line</button>
+    </div>
+
+    <div class="container">
+        <div class="left-panel">
+            <h2>Controls</h2>
+
+            <div class="section">
+                <h3>Function</h3>
+                <div class="input-group">
+                    <label for="functionInput">f(x) =</label>
+                    <math-field id="functionInput">x^2</math-field>
+                </div>
+            </div>
+
+            <div class="phase-content active" id="phase1">
+                <div class="section">
+                    <h3>Local Linearity</h3>
+                    <button id="selectPointBtn">Select Point to Examine</button>
+                    <p id="phase1Status" style="font-size: 12px; color: #27ae60; font-weight: bold; margin-top: 5px;"></p>
+                </div>
+
+                <div class="section" id="phase1ZoomSection" style="display: none;">
+                    <h3>Zoom Control</h3>
+                    <div class="slider-container">
+                        <label for="phase1ZoomSlider">Zoom Level:</label>
+                        <input type="range" id="phase1ZoomSlider" min="0" max="100" value="0">
+                        <div class="value-display" id="phase1ZoomValue">Zoom: 1x</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-content" id="phase2">
+                <div class="section">
+                    <h3>Plot Point</h3>
+                    <div class="point-inputs">
+                        <div class="input-group"><label for="pointX">x:</label><input type="number" id="pointX" step="0.1" placeholder="0"></div>
+                        <div class="input-group"><label for="pointY">y:</label><input type="number" id="pointY" step="0.1" placeholder="0"></div>
+                    </div>
+                    <button id="plotPointBtn">Plot Point</button>
+                </div>
+
+                <div class="section">
+                    <h3>Tools</h3>
+                    <button id="lineToolBtn">Line Tool (Select 2 Points)</button>
+                    <p id="lineToolStatus" style="font-size: 12px; color: #27ae60; font-weight: bold; margin-top: 5px;"></p>
+                </div>
+            </div>
+
+            <div class="phase-content" id="phase3">
+                <div class="section">
+                    <h3>Points</h3>
+                    <button id="setPointsBtn">Set Points</button>
+                    <p id="phase3PointsStatus" style="font-size: 12px; color: #27ae60; font-weight: bold; margin-top: 5px;"></p>
+                </div>
+
+                <div class="section" id="phase3SliderSection" style="display: none;">
+                    <h3>Distance (h) Control</h3>
+                    <div class="slider-container">
+                        <label for="hSlider">Move Point 2 through Point 1:</label>
+                        <input type="range" id="hSlider" min="-33" max="100" value="100">
+                        <div class="value-display" id="hValue">h = 2.00</div>
+                        <div class="value-display" id="slopeValue" style="margin-top: 10px; transition: all 0.3s;">Slope (m) = --</div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="resetBtn" style="background: #e74c3c;">Reset Canvas</button>
+        </div>
+
+        <div class="right-panel">
+            <div class="canvas-wrap">
+                <canvas id="canvas"></canvas>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" id="zoomInBtn" title="Zoom In">+</button>
+                    <button class="settings-btn" id="settingsBtn" title="Custom Range">⚙</button>
+                    <button class="zoom-btn" id="zoomOutBtn" title="Zoom Out">−</button>
+                    <button class="zoom-btn" id="resetDefaultBtn" title="Reset to Default View">↺</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3>Custom Domain & Range</h3>
+            <div class="modal-inputs">
+                <div><label for="domainMin">X Min:</label><input type="number" id="domainMin" step="0.1"></div>
+                <div><label for="domainMax">X Max:</label><input type="number" id="domainMax" step="0.1"></div>
+                <div><label for="rangeMin">Y Min:</label><input type="number" id="rangeMin" step="0.1"></div>
+                <div><label for="rangeMax">Y Max:</label><input type="number" id="rangeMax" step="0.1"></div>
+            </div>
+            <div class="modal-buttons">
+                <button id="applySettingsBtn">Apply</button>
+                <button id="setDefaultBtn" style="background: #27ae60;">Set Default</button>
+                <button id="cancelSettingsBtn" style="background: #95a5a6;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const functionInput = document.getElementById('functionInput');
+        const pointXInput = document.getElementById('pointX');
+        const pointYInput = document.getElementById('pointY');
+        const plotPointBtn = document.getElementById('plotPointBtn');
+        const lineToolBtn = document.getElementById('lineToolBtn');
+        const lineToolStatus = document.getElementById('lineToolStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const domainMinInput = document.getElementById('domainMin');
+        const domainMaxInput = document.getElementById('domainMax');
+        const rangeMinInput = document.getElementById('rangeMin');
+        const rangeMaxInput = document.getElementById('rangeMax');
+        const applySettingsBtn = document.getElementById('applySettingsBtn');
+        const setDefaultBtn = document.getElementById('setDefaultBtn');
+        const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+        const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+
+        const selectPointBtn = document.getElementById('selectPointBtn');
+        const phase1Status = document.getElementById('phase1Status');
+        const phase1ZoomSection = document.getElementById('phase1ZoomSection');
+        const phase1ZoomSlider = document.getElementById('phase1ZoomSlider');
+        const phase1ZoomValue = document.getElementById('phase1ZoomValue');
+
+        const setPointsBtn = document.getElementById('setPointsBtn');
+        const phase3PointsStatus = document.getElementById('phase3PointsStatus');
+        const phase3SliderSection = document.getElementById('phase3SliderSection');
+        const hSlider = document.getElementById('hSlider');
+        const hValue = document.getElementById('hValue');
+        const slopeValue = document.getElementById('slopeValue'); 
+
+        const tabs = document.querySelectorAll('.tab');
+        const phaseContents = document.querySelectorAll('.phase-content');
+
+        let currentPhase = 1;
+        let points = [];
+        let lines = [];
+        let lineToolActive = false;
+        let selectedPoints = [];
+        let mouseX = null;
+        let mouseY = null;
+        let hoveredPointIndex = null;
+
+        let phase1SelectMode = false;
+        let phase1SelectedPoint = null;
+        let phase1PreviewPoint = null;
+        let phase1OriginalDomain = null;
+        let phase1OriginalRange = null;
+        let phase1ZoomLevel = 0;
+
+        let phase3Point1 = null;
+        let phase3Point2Initial = null;
+        let phase3SetPoint1Mode = false;
+        let phase3SetPoint2Mode = false;
+        let phase3PreviewPoint = null;
+        let phase3H = 2.0;
+        let phase3MaxH = 2.0;
+
+        let isPanning = false;
+        let panStartX = null;
+        let panStartY = null;
+        let panStartDomain = null;
+        let panStartRange = null;
+
+        let DOMAIN = { min: -10, max: 10 };
+        let RANGE = { min: -10, max: 10 };
+
+        let DEFAULT_DOMAIN = { min: -10, max: 10 };
+        let DEFAULT_RANGE = { min: -10, max: 10 };
+
+        function getCanvasDisplayWidth() { return canvas.clientWidth; }
+        function getCanvasDisplayHeight() { return canvas.clientHeight; }
+
+        function resizeCanvas() {
+            const displayWidth = canvas.clientWidth;
+            const displayHeight = canvas.clientHeight;
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = Math.floor(displayWidth * dpr);
+            canvas.height = Math.floor(displayHeight * dpr);
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            render();
+        }
+
+        function toCanvasX(x) { return ((x - DOMAIN.min) / (DOMAIN.max - DOMAIN.min)) * getCanvasDisplayWidth(); }
+        function toCanvasY(y) { return getCanvasDisplayHeight() - ((y - RANGE.min) / (RANGE.max - RANGE.min)) * getCanvasDisplayHeight(); }
+        function toWorldX(cx) { return (cx / getCanvasDisplayWidth()) * (DOMAIN.max - DOMAIN.min) + DOMAIN.min; }
+        function toWorldY(cy) { return ((getCanvasDisplayHeight() - cy) / getCanvasDisplayHeight()) * (RANGE.max - RANGE.min) + RANGE.min; }
+
+        function parseFunction(input) {
+            try {
+                let code = input.replace(/\\left/g, '').replace(/\\right/g, '');
+                let prev;
+                do {
+                    prev = code;
+                    code = code.replace(/\\frac{([^{}]+)}{([^{}]+)}/g, '(($1)/($2))');
+                } while(code !== prev);
+
+                code = code.replace(/\\cdot/g, '*').replace(/\\times/g, '*')
+                    .replace(/\^\{([^}]+)\}/g, '**($1)').replace(/\^([a-zA-Z0-9])/g, '**$1')
+                    .replace(/\\pi/g, 'PI').replace(/\\/g, '').replace(/\{|\}/g, '').replace(/ /g, '');
+
+                code = code.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+                code = code.replace(/\)([(a-zA-Z0-9])/g, ')*$1'); 
+                code = code.replace(/([x])([a-zA-Z(])/g, '$1*$2'); 
+
+                code = code.replace(/-([a-zA-Z0-9().*+/-]+)\*\*/g, '(-$1)**');
+                return new Function('x', `with(Math) { return ${code}; }`);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        let currentFunction = parseFunction(functionInput.value);
+
+        function f(x) {
+            try { return currentFunction ? currentFunction(x) : 0; } 
+            catch (e) { return 0; }
+        }
+
+        function updateSlopeDisplay() {
+            if (!phase3Point1) return;
+            const x0 = phase3Point1.x;
+            const val = parseInt(hSlider.value);
+            
+            if (val !== 0) {
+                const y0 = f(x0);
+                const x1 = x0 + phase3H;
+                const y1 = f(x1);
+                const slope = (y1 - y0) / phase3H;
+                
+                slopeValue.textContent = `Secant Slope (m) = ${slope.toFixed(4)}`;
+                slopeValue.style.color = '#e67e22'; 
+                slopeValue.style.backgroundColor = '#fdf2e9';
+                slopeValue.style.borderColor = '#fdebd0';
+            } else {
+                const hDeriv = 0.001;
+                const slope = (f(x0 + hDeriv) - f(x0 - hDeriv)) / (2 * hDeriv);
+                
+                slopeValue.textContent = `Tangent Slope (m) ≈ ${slope.toFixed(4)}`;
+                slopeValue.style.color = '#27ae60';
+                slopeValue.style.backgroundColor = '#eafaf1';
+                slopeValue.style.borderColor = '#d5f5e3';
+            }
+        }
+
+        function drawGrid() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            ctx.strokeStyle = '#f0f0f0'; ctx.lineWidth = 1;
+
+            const domainWidth = DOMAIN.max - DOMAIN.min;
+            const rangeHeight = RANGE.max - RANGE.min;
+
+            function getNiceGridSpacing(range) {
+                const rawSpacing = range / 8;
+                const magnitude = Math.pow(10, Math.floor(Math.log10(rawSpacing)));
+                const normalized = rawSpacing / magnitude;
+                let niceValue = normalized < 1.5 ? 1 : normalized < 3 ? 2 : normalized < 7 ? 5 : 10;
+                return niceValue * magnitude;
+            }
+
+            const xGridSpacing = getNiceGridSpacing(domainWidth);
+            const yGridSpacing = getNiceGridSpacing(rangeHeight);
+
+            for (let x = Math.ceil(DOMAIN.min / xGridSpacing) * xGridSpacing; x <= DOMAIN.max; x += xGridSpacing) {
+                const cx = toCanvasX(x);
+                ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, ch); ctx.stroke();
+            }
+
+            for (let y = Math.ceil(RANGE.min / yGridSpacing) * yGridSpacing; y <= RANGE.max; y += yGridSpacing) {
+                const cy = toCanvasY(y);
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cw, cy); ctx.stroke();
+            }
+        }
+
+        function drawAxes() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            const zeroX = toCanvasX(0), zeroY = toCanvasY(0);
+            const tickSize = 6;
+
+            ctx.strokeStyle = '#2c3e50'; ctx.fillStyle = '#2c3e50';
+            ctx.lineWidth = 2; ctx.font = 'bold 11px Segoe UI, Arial';
+
+            const xAxisVisible = zeroY >= 0 && zeroY <= ch;
+            const yAxisVisible = zeroX >= 0 && zeroX <= cw;
+
+            if (yAxisVisible) { ctx.beginPath(); ctx.moveTo(zeroX, 0); ctx.lineTo(zeroX, ch); ctx.stroke(); }
+            if (xAxisVisible) { ctx.beginPath(); ctx.moveTo(0, zeroY); ctx.lineTo(cw, zeroY); ctx.stroke(); }
+
+            const domainWidth = DOMAIN.max - DOMAIN.min;
+            const rangeHeight = RANGE.max - RANGE.min;
+
+            function getNiceTickSpacing(range) {
+                const rawSpacing = range / 8;
+                const magnitude = Math.pow(10, Math.floor(Math.log10(rawSpacing)));
+                const normalized = rawSpacing / magnitude;
+                let niceValue = normalized < 1.5 ? 1 : normalized < 3 ? 2 : normalized < 7 ? 5 : 10;
+                return niceValue * magnitude;
+            }
+
+            const xTickSpacing = getNiceTickSpacing(domainWidth);
+            const yTickSpacing = getNiceTickSpacing(rangeHeight);
+
+            ctx.textAlign = 'center'; ctx.textBaseline = xAxisVisible ? 'top' : 'bottom';
+            for (let x = Math.ceil(DOMAIN.min / xTickSpacing) * xTickSpacing; x <= DOMAIN.max; x += xTickSpacing) {
+                if (x < DOMAIN.min) continue;
+                const cx = toCanvasX(x);
+                const decimals = xTickSpacing < 0.1 ? 3 : xTickSpacing < 1 ? 2 : 1;
+
+                if (xAxisVisible) {
+                    ctx.beginPath(); ctx.moveTo(cx, zeroY - tickSize); ctx.lineTo(cx, zeroY + tickSize); ctx.stroke();
+                    ctx.fillText(x.toFixed(decimals), cx, zeroY + tickSize + 2);
+                } else {
+                    ctx.fillText(x.toFixed(decimals), cx, ch - 5);
+                    ctx.beginPath(); ctx.moveTo(cx, ch - 3); ctx.lineTo(cx, ch); ctx.stroke();
+                }
+            }
+
+            ctx.textAlign = yAxisVisible ? 'right' : 'left'; ctx.textBaseline = 'middle';
+            for (let y = Math.ceil(RANGE.min / yTickSpacing) * yTickSpacing; y <= RANGE.max; y += yTickSpacing) {
+                if (y < RANGE.min || y === 0) continue;
+                const cy = toCanvasY(y);
+                const decimals = yTickSpacing < 0.1 ? 3 : yTickSpacing < 1 ? 2 : 1;
+
+                if (yAxisVisible) {
+                    ctx.beginPath(); ctx.moveTo(zeroX - tickSize, cy); ctx.lineTo(zeroX + tickSize, cy); ctx.stroke();
+                    ctx.fillText(y.toFixed(decimals), zeroX - tickSize - 2, cy);
+                } else {
+                    ctx.fillText(y.toFixed(decimals), 5, cy);
+                    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(3, cy); ctx.stroke();
+                }
+            }
+
+            if (yAxisVisible && xAxisVisible) {
+                ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+                ctx.fillText('0', zeroX - 6, zeroY - 6);
+            }
+        }
+
+        function drawFunction() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+            ctx.strokeStyle = '#4a90e2'; ctx.lineWidth = 3;
+
+            let started = false;
+            ctx.beginPath();
+            for (let px = 0; px <= cw; px++) {
+                const x = toWorldX(px);
+                const y = f(x);
+
+                if (Number.isFinite(y) && y >= RANGE.min && y <= RANGE.max) {
+                    const cy = toCanvasY(y);
+                    if (!started) { ctx.moveTo(px, cy); started = true; } 
+                    else { ctx.lineTo(px, cy); }
+                } else if (started) {
+                    ctx.stroke(); ctx.beginPath(); started = false;
+                }
+            }
+            if (started) ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPoints() {
+            points.forEach((pt, i) => {
+                const cx = toCanvasX(pt.x), cy = toCanvasY(pt.y);
+                const isSel = selectedPoints.includes(i), isHov = hoveredPointIndex === i;
+
+                if (isSel || isHov) {
+                    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = isSel ? 'rgba(39,174,96,0.2)' : 'rgba(74,144,226,0.2)'; ctx.fill();
+                }
+                ctx.fillStyle = isSel ? '#27ae60' : (isHov ? '#4a90e2' : '#e74c3c');
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, isSel ? 8 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            });
+        }
+
+        function drawLines() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+
+            lines.forEach(l => {
+                const p1 = points[l.p1], p2 = points[l.p2];
+                if (!p1 || !p2 || p2.x === p1.x) return;
+                const slope = (p2.y - p1.y) / (p2.x - p1.x);
+
+                ctx.strokeStyle = '#f39c12'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath();
+                ctx.moveTo(toCanvasX(DOMAIN.min), toCanvasY(p1.y + slope * (DOMAIN.min - p1.x)));
+                ctx.lineTo(toCanvasX(DOMAIN.max), toCanvasY(p1.y + slope * (DOMAIN.max - p1.x)));
+                ctx.stroke(); ctx.setLineDash([]);
+            });
+            ctx.restore();
+        }
+
+        function drawCursorLine() {
+            const cw = getCanvasDisplayWidth();
+            if (!lineToolActive || mouseX === null) return;
+
+            ctx.strokeStyle = 'rgba(243, 156, 18, 0.4)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.beginPath();
+            if (selectedPoints.length === 0) {
+                ctx.moveTo(0, mouseY); ctx.lineTo(cw, mouseY);
+            } else {
+                const p1 = points[selectedPoints[0]], p1x = toCanvasX(p1.x), p1y = toCanvasY(p1.y);
+                const dx = mouseX - p1x, dy = mouseY - p1y, len = Math.sqrt(dx * dx + dy * dy);
+                if (len > 0) {
+                    const ux = dx / len, uy = dy / len;
+                    ctx.moveTo(p1x - ux * 2000, p1y - uy * 2000); ctx.lineTo(p1x + ux * 2000, p1y + uy * 2000);
+                }
+            }
+            ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        function drawPhase1Point() {
+            if (phase1SelectMode && phase1PreviewPoint) {
+                const cx = toCanvasX(phase1PreviewPoint.x), cy = toCanvasY(phase1PreviewPoint.y);
+                ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(39, 174, 96, 0.15)'; ctx.fill();
+                ctx.fillStyle = 'rgba(39, 174, 96, 0.6)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#27ae60'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+                ctx.fillText(`x = ${phase1PreviewPoint.x.toFixed(2)}`, cx, cy - 20);
+            }
+            if (phase1SelectedPoint && !phase1SelectMode) {
+                const cx = toCanvasX(phase1SelectedPoint.x), cy = toCanvasY(phase1SelectedPoint.y);
+                ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fillStyle = 'rgba(39, 174, 96, 0.2)'; ctx.fill();
+                ctx.fillStyle = '#27ae60'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#27ae60'; ctx.font = 'bold 14px Segoe UI'; ctx.textAlign = 'center';
+                ctx.fillText('Examining Point', cx, cy - 25);
+            }
+        }
+
+        function drawPhase3Elements() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            const val = parseInt(hSlider.value);
+            const zeroY = toCanvasY(0);
+            const purpleColor = '#8e44ad'; // Shared purple color
+
+            if ((phase3SetPoint1Mode || phase3SetPoint2Mode) && phase3PreviewPoint) {
+                const cx = toCanvasX(phase3PreviewPoint.x), cy = toCanvasY(phase3PreviewPoint.y);
+                ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                ctx.fillStyle = phase3SetPoint1Mode ? 'rgba(231, 76, 60, 0.15)' : 'rgba(243, 156, 18, 0.15)'; ctx.fill();
+                ctx.fillStyle = phase3SetPoint1Mode ? 'rgba(231, 76, 60, 0.6)' : 'rgba(243, 156, 18, 0.6)';
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = phase3SetPoint1Mode ? '#e74c3c' : '#f39c12'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+                ctx.fillText(`x = ${phase3PreviewPoint.x.toFixed(2)}`, cx, cy - 20);
+            }
+
+            if (!phase3Point1) return;
+            const x0 = phase3Point1.x, y0 = phase3Point1.y, cx0 = toCanvasX(x0), cy0 = toCanvasY(y0);
+
+            ctx.beginPath(); ctx.arc(cx0, cy0, 16, 0, Math.PI * 2); ctx.fillStyle = 'rgba(231, 76, 60, 0.2)'; ctx.fill();
+            ctx.fillStyle = '#e74c3c'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx0, cy0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e74c3c'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+            ctx.fillText('Point 1', cx0, cy0 - 22);
+
+            if (phase3Point2Initial) {
+                const x1 = x0 + phase3H, y1 = f(x1), cx1 = toCanvasX(x1), cy1 = toCanvasY(y1);
+
+                // Configure drop lines to be purple and dotted
+                ctx.beginPath();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = purpleColor; 
+                ctx.lineWidth = 1.5;
+
+                // Draw vertical drop line for Point 1
+                ctx.moveTo(cx0, cy0);
+                ctx.lineTo(cx0, zeroY);
+                
+                // Draw vertical drop line for Point 2
+                ctx.moveTo(cx1, cy1);
+                ctx.lineTo(cx1, zeroY);
+                ctx.stroke();
+                ctx.setLineDash([]); // Reset dash immediately after use
+
+                // Draw Point 2 itself
+                ctx.beginPath(); ctx.arc(cx1, cy1, 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(243, 156, 18, 0.2)'; ctx.fill();
+                ctx.fillStyle = '#f39c12'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx1, cy1, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#f39c12'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+                ctx.fillText('Point 2', cx1, cy1 - 20);
+
+                // Draw bold h segment on x-axis
+                if (Math.abs(cx1 - cx0) > 1) { // Only draw if there's a visible gap
+                    ctx.beginPath();
+                    ctx.strokeStyle = purpleColor;
+                    ctx.lineWidth = 7; 
+                    ctx.moveTo(cx0, zeroY);
+                    ctx.lineTo(cx1, zeroY);
+                    ctx.stroke();
+
+                    // Add 'h' label above the axis segment
+                    ctx.fillStyle = purpleColor;
+                    ctx.font = 'bold 14px Segoe UI';
+                    ctx.textAlign = 'center';
+                    // UPDATE: Adjusted alignment and coordinate to move text above the axis
+                    ctx.textBaseline = 'bottom'; 
+                    ctx.fillText('h', (cx0 + cx1) / 2, zeroY - 10);
+                }
+
+                // Secant Line
+                if (val !== 0) {
+                    const slope = (y1 - y0) / phase3H;
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+                    ctx.strokeStyle = '#f39c12'; ctx.setLineDash([6, 4]); ctx.lineWidth = 3; ctx.beginPath();
+                    ctx.moveTo(toCanvasX(DOMAIN.min), toCanvasY(y0 + slope * (DOMAIN.min - x0)));
+                    ctx.lineTo(toCanvasX(DOMAIN.max), toCanvasY(y0 + slope * (DOMAIN.max - x0)));
+                    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+                }
+
+                // Tangent Line (Fades in as you get near 0)
+                if (Math.abs(val) <= 20) {
+                    const hDeriv = 0.001, slope = (f(x0 + hDeriv) - f(x0 - hDeriv)) / (2 * hDeriv);
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+                    
+                    const alpha = 1 - (Math.abs(val) / 20); 
+                    
+                    ctx.strokeStyle = `rgba(39, 174, 96, ${alpha})`; ctx.lineWidth = 3; ctx.beginPath();
+                    ctx.moveTo(toCanvasX(DOMAIN.min), toCanvasY(y0 + slope * (DOMAIN.min - x0)));
+                    ctx.lineTo(toCanvasX(DOMAIN.max), toCanvasY(y0 + slope * (DOMAIN.max - x0)));
+                    ctx.stroke(); ctx.restore();
+                }
+            }
+        }
+
+        function render() {
+            const cw = getCanvasDisplayWidth(), ch = getCanvasDisplayHeight();
+            ctx.clearRect(0, 0, cw, ch);
+            drawGrid(); drawAxes(); drawFunction();
+
+            if (currentPhase === 1) drawPhase1Point();
+            else if (currentPhase === 2) { drawLines(); drawCursorLine(); drawPoints(); }
+            else if (currentPhase === 3) drawPhase3Elements();
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const phase = parseInt(tab.dataset.phase);
+                tabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+                phaseContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`phase${phase}`).classList.add('active');
+                currentPhase = phase;
+
+                if (phase !== 1) { phase1SelectMode = false; selectPointBtn.classList.remove('active'); phase1Status.textContent = ''; }
+                if (phase !== 2) { lineToolActive = false; lineToolBtn.classList.remove('active'); lineToolStatus.textContent = ''; }
+                if (phase !== 3) { 
+                    phase3SetPoint1Mode = false; 
+                    phase3SetPoint2Mode = false; 
+                    setPointsBtn.classList.remove('active');
+                    slopeValue.textContent = 'Slope (m) = --';
+                    slopeValue.style.backgroundColor = '#f8f9fa';
+                    slopeValue.style.borderColor = 'transparent';
+                    slopeValue.style.color = '#2c3e50';
+                }
+                render();
+            });
+        });
+
+        selectPointBtn.addEventListener('click', () => {
+            phase1SelectMode = !phase1SelectMode;
+            selectPointBtn.classList.toggle('active', phase1SelectMode);
+            phase1Status.textContent = phase1SelectMode ? 'Move cursor along the function and click to select...' : '';
+            phase1PreviewPoint = null;
+            render();
+        });
+
+        phase1ZoomSlider.addEventListener('input', () => {
+            if (!phase1SelectedPoint) return;
+            const val = parseInt(phase1ZoomSlider.value); phase1ZoomLevel = val;
+            const zoomFactor = 1 + (val / 100) * 49;
+            phase1ZoomValue.textContent = `Zoom: ${zoomFactor.toFixed(1)}x`;
+
+            const baseWidth = phase1OriginalDomain.max - phase1OriginalDomain.min;
+            const baseHeight = phase1OriginalRange.max - phase1OriginalRange.min;
+            const newWidth = baseWidth / zoomFactor, newHeight = baseHeight / zoomFactor;
+
+            DOMAIN = { min: phase1SelectedPoint.x - newWidth / 2, max: phase1SelectedPoint.x + newWidth / 2 };
+            RANGE = { min: phase1SelectedPoint.y - newHeight / 2, max: phase1SelectedPoint.y + newHeight / 2 };
+            render();
+        });
+
+        setPointsBtn.addEventListener('click', () => {
+            if (!phase3Point1) {
+                phase3SetPoint1Mode = true; setPointsBtn.classList.add('active');
+                phase3PointsStatus.textContent = 'Select Point 1 on the function...';
+            } else if (!phase3Point2Initial) {
+                phase3SetPoint2Mode = true; setPointsBtn.classList.add('active');
+                phase3PointsStatus.textContent = 'Select Point 2 on the function...';
+            }
+        });
+
+        hSlider.addEventListener('input', () => {
+            if (!phase3Point1 || !phase3Point2Initial) return;
+            
+            const val = parseInt(hSlider.value);
+            phase3H = (val / 100) * phase3MaxH;
+            hValue.textContent = `h = ${phase3H.toFixed(3)}`;
+            
+            updateSlopeDisplay();
+            render();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect(), rx = e.clientX - rect.left, ry = e.clientY - rect.top;
+
+            if (isPanning) {
+                const dx = rx - panStartX, dy = ry - panStartY;
+                const worldDx = -dx * (panStartDomain.max - panStartDomain.min) / getCanvasDisplayWidth();
+                const worldDy = dy * (panStartRange.max - panStartRange.min) / getCanvasDisplayHeight();
+                DOMAIN = { min: panStartDomain.min + worldDx, max: panStartDomain.max + worldDx };
+                RANGE = { min: panStartRange.min + worldDy, max: panStartRange.max + worldDy };
+                render(); return;
+            }
+
+            hoveredPointIndex = null; mouseX = rx; mouseY = ry;
+
+            if (currentPhase === 1 && phase1SelectMode) {
+                const worldX = toWorldX(rx), snappedX = Math.round(worldX * 4) / 4, snappedY = f(snappedX);
+                phase1PreviewPoint = { x: snappedX, y: snappedY }; render(); return;
+            }
+
+            if (currentPhase === 3 && (phase3SetPoint1Mode || phase3SetPoint2Mode)) {
+                const worldX = toWorldX(rx), snappedX = Math.round(worldX * 4) / 4, snappedY = f(snappedX);
+                phase3PreviewPoint = { x: snappedX, y: snappedY }; render(); return;
+            }
+
+            if (currentPhase === 2) {
+                points.forEach((pt, i) => {
+                    const dist = Math.sqrt(Math.pow(rx - toCanvasX(pt.x), 2) + Math.pow(ry - toCanvasY(pt.y), 2));
+                    if (dist < 15) { hoveredPointIndex = i; mouseX = toCanvasX(pt.x); mouseY = toCanvasY(pt.y); }
+                });
+            }
+            render();
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect(), rx = e.clientX - rect.left, ry = e.clientY - rect.top;
+            if (hoveredPointIndex === null && !lineToolActive) {
+                isPanning = true; panStartX = rx; panStartY = ry;
+                panStartDomain = { ...DOMAIN }; panStartRange = { ...RANGE };
+                canvas.style.cursor = 'grabbing';
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => { if (isPanning) { isPanning = false; canvas.style.cursor = 'crosshair'; } });
+        canvas.addEventListener('mouseleave', () => { if (isPanning) { isPanning = false; canvas.style.cursor = 'crosshair'; } });
+
+        canvas.addEventListener('click', () => {
+            if (currentPhase === 1 && phase1SelectMode && phase1PreviewPoint) {
+                phase1SelectedPoint = { ...phase1PreviewPoint }; phase1SelectMode = false;
+                selectPointBtn.classList.remove('active'); phase1Status.textContent = 'Point selected! Use zoom slider to examine.';
+                phase1OriginalDomain = { ...DOMAIN }; phase1OriginalRange = { ...RANGE };
+                phase1ZoomSection.style.display = 'block'; phase1ZoomSlider.value = 0; phase1ZoomValue.textContent = 'Zoom: 1x';
+                render(); return;
+            }
+
+            if (currentPhase === 3 && phase3SetPoint1Mode && phase3PreviewPoint) {
+                phase3Point1 = { ...phase3PreviewPoint }; phase3SetPoint1Mode = false;
+                phase3PointsStatus.textContent = 'Point 1 set! Now select Point 2...';
+                phase3PreviewPoint = null; phase3SetPoint2Mode = true; render(); return;
+            }
+
+            if (currentPhase === 3 && phase3SetPoint2Mode && phase3PreviewPoint && phase3Point1) {
+                phase3MaxH = phase3PreviewPoint.x - phase3Point1.x;
+                if (Math.abs(phase3MaxH) < 0.01) phase3MaxH = 0.1; 
+                
+                phase3H = phase3MaxH;
+                phase3Point2Initial = { ...phase3PreviewPoint }; phase3SetPoint2Mode = false;
+                
+                setPointsBtn.classList.remove('active'); phase3PointsStatus.textContent = 'Points set! Use slider to adjust h.';
+                phase3PreviewPoint = null; phase3SliderSection.style.display = 'block';
+                
+                hSlider.value = 100; 
+                hValue.textContent = `h = ${phase3H.toFixed(3)}`; 
+                
+                updateSlopeDisplay();
+                render(); return;
+            }
+
+            if (currentPhase === 2 && lineToolActive && hoveredPointIndex !== null) {
+                if (!selectedPoints.includes(hoveredPointIndex)) {
+                    selectedPoints.push(hoveredPointIndex);
+                    if (selectedPoints.length === 2) {
+                        lines.push({ p1: selectedPoints[0], p2: selectedPoints[1] });
+                        selectedPoints = []; lineToolActive = false;
+                        lineToolBtn.classList.remove('active'); lineToolBtn.textContent = 'Line Tool (Select 2 Points)';
+                        lineToolStatus.textContent = '';
+                    } else lineToolStatus.textContent = 'Point 1 selected. Choose Point 2...';
+                    render();
+                }
+            }
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (hoveredPointIndex !== null) {
+                lines = lines.filter(l => l.p1 !== hoveredPointIndex && l.p2 !== hoveredPointIndex);
+                points.splice(hoveredPointIndex, 1);
+                lines.forEach(l => { if (l.p1 > hoveredPointIndex) l.p1--; if (l.p2 > hoveredPointIndex) l.p2--; });
+            }
+            render();
+        });
+
+        functionInput.addEventListener('input', () => {
+            const nf = parseFunction(functionInput.value);
+            if (nf) { currentFunction = nf; render(); }
+            
+            if(currentPhase === 3 && phase3Point1 && phase3Point2Initial) {
+                updateSlopeDisplay();
+            }
+        });
+
+        plotPointBtn.addEventListener('click', () => {
+            const x = parseFloat(pointXInput.value), y = parseFloat(pointYInput.value);
+            if (!isNaN(x) && !isNaN(y)) { points.push({ x, y }); pointXInput.value = ''; pointYInput.value = ''; render(); }
+        });
+
+        lineToolBtn.addEventListener('click', () => {
+            lineToolActive = !lineToolActive; selectedPoints = [];
+            lineToolBtn.classList.toggle('active', lineToolActive);
+            lineToolBtn.textContent = lineToolActive ? 'Line Tool (Active)' : 'Line Tool (Select 2 Points)';
+            lineToolStatus.textContent = lineToolActive ? 'Selecting points...' : '';
+            render();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            points = []; lines = []; selectedPoints = []; lineToolActive = false;
+            lineToolBtn.classList.remove('active'); lineToolBtn.textContent = 'Line Tool (Select 2 Points)';
+            lineToolStatus.textContent = '';
+            
+            phase1SelectedPoint = null; phase1PreviewPoint = null; phase1SelectMode = false;
+            selectPointBtn.classList.remove('active'); phase1Status.textContent = '';
+            phase1ZoomSection.style.display = 'none'; phase1ZoomSlider.value = 0; phase1ZoomValue.textContent = 'Zoom: 1x';
+
+            phase3Point1 = null; phase3Point2Initial = null; phase3SetPoint1Mode = false; phase3SetPoint2Mode = false;
+            setPointsBtn.classList.remove('active'); phase3PointsStatus.textContent = '';
+            phase3SliderSection.style.display = 'none'; hSlider.value = 100; phase3H = 2.0; phase3MaxH = 2.0;
+            hValue.textContent = 'h = 2.00';
+            
+            slopeValue.textContent = 'Slope (m) = --';
+            slopeValue.style.backgroundColor = '#f8f9fa';
+            slopeValue.style.borderColor = 'transparent';
+            slopeValue.style.color = '#2c3e50';
+
+            DOMAIN = { ...DEFAULT_DOMAIN }; RANGE = { ...DEFAULT_RANGE }; render();
+        });
+
+        resetDefaultBtn.addEventListener('click', () => { DOMAIN = { ...DEFAULT_DOMAIN }; RANGE = { ...DEFAULT_RANGE }; render(); });
+
+        function zoomIn() {
+            const centerX = (DOMAIN.min + DOMAIN.max) / 2, centerY = (RANGE.min + RANGE.max) / 2;
+            const widthX = (DOMAIN.max - DOMAIN.min) * 0.75, widthY = (RANGE.max - RANGE.min) * 0.75;
+            DOMAIN = { min: centerX - widthX / 2, max: centerX + widthX / 2 };
+            RANGE = { min: centerY - widthY / 2, max: centerY + widthY / 2 }; render();
+        }
+
+        function zoomOut() {
+            const centerX = (DOMAIN.min + DOMAIN.max) / 2, centerY = (RANGE.min + RANGE.max) / 2;
+            const widthX = (DOMAIN.max - DOMAIN.min) * 1.333, widthY = (RANGE.max - RANGE.min) * 1.333;
+            DOMAIN = { min: centerX - widthX / 2, max: centerX + widthX / 2 };
+            RANGE = { min: centerY - widthY / 2, max: centerY + widthY / 2 }; render();
+        }
+
+        zoomInBtn.addEventListener('click', zoomIn); zoomOutBtn.addEventListener('click', zoomOut);
+
+        settingsBtn.addEventListener('click', () => {
+            domainMinInput.value = DOMAIN.min; domainMaxInput.value = DOMAIN.max;
+            rangeMinInput.value = RANGE.min; rangeMaxInput.value = RANGE.max;
+            settingsModal.classList.add('active');
+        });
+
+        cancelSettingsBtn.addEventListener('click', () => { settingsModal.classList.remove('active'); });
+
+        applySettingsBtn.addEventListener('click', () => {
+            const dMin = parseFloat(domainMinInput.value), dMax = parseFloat(domainMaxInput.value);
+            const rMin = parseFloat(rangeMinInput.value), rMax = parseFloat(rangeMaxInput.value);
+
+            if (!isNaN(dMin) && !isNaN(dMax) && !isNaN(rMin) && !isNaN(rMax)) {
+                if (dMin < dMax && rMin < rMax) {
+                    DOMAIN = { min: dMin, max: dMax }; RANGE = { min: rMin, max: rMax };
+                    settingsModal.classList.remove('active'); render();
+                } else alert('Min values must be less than Max values');
+            } else alert('Please enter valid numbers');
+        });
+
+        setDefaultBtn.addEventListener('click', () => {
+            const dMin = parseFloat(domainMinInput.value), dMax = parseFloat(domainMaxInput.value);
+            const rMin = parseFloat(rangeMinInput.value), rMax = parseFloat(rangeMaxInput.value);
+
+            if (!isNaN(dMin) && !isNaN(dMax) && !isNaN(rMin) && !isNaN(rMax)) {
+                if (dMin < dMax && rMin < rMax) {
+                    DEFAULT_DOMAIN = { min: dMin, max: dMax }; DEFAULT_RANGE = { min: rMin, max: rMax };
+                    DOMAIN = { min: dMin, max: dMax }; RANGE = { min: rMin, max: rMax };
+                    settingsModal.classList.remove('active'); render();
+                } else alert('Min values must be less than Max values');
+            } else alert('Please enter valid numbers');
+        });
+
+        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('active'); });
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>
